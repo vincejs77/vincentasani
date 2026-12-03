@@ -356,6 +356,17 @@ export const RESUME = {
 				en: "Bilingual website for the Faith & Work Summit, a conference for Christian professionals held in Paris on 11 July 2026: programme, speakers, blog, practical information and registration."
 			},
 			technologies: ["Nuxt.js"]
+		},
+		{
+			title: "Kongo Music Expo",
+			dates: "2025 — 2026",
+			href: "https://www.kongomusicexpo.org",
+			image: "/img/projects/kongo-music-expo.webp",
+			description: {
+				fr: "Site du Kongo Music Expo (KME), le rendez-vous des professionnels de la musique congolaise à Kinshasa : intervenants, conférences, artistes, Kongo Lab Music et appels à candidatures.",
+				en: "Website for Kongo Music Expo (KME), the gathering for Congolese music professionals in Kinshasa: speakers, conferences, artists, Kongo Lab Music and calls for applications."
+			},
+			technologies: ["Nuxt.js"]
 		}
 	],
 
