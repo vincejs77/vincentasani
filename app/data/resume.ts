@@ -98,8 +98,8 @@ export const RESUME = {
 			label: { fr: "Mes projets", en: "My Projects" },
 			title: { fr: "Découvrez mes réalisations", en: "Check out my latest work" },
 			text: {
-				fr: "Le portail web unifié de l'Institut français de RDC, que j'ai conçu et développé de bout en bout.",
-				en: "The unified web portal of the Institut français de RDC, which I designed and built end to end."
+				fr: "Portail institutionnel, festivals, conférences : des plateformes web que j'ai conçues et développées.",
+				en: "An institutional portal, festivals, conferences: web platforms I designed and built."
 			}
 		},
 		events: {
