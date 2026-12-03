@@ -37,3 +37,26 @@ export const useBrowserWindow = () => {
 
 	return { target, open, navigate, back, forward, canGoBack, canGoForward, close };
 };
+
+// Réalisations dans la fenêtre : la liste complète, ou le site d'une réalisation.
+export const useProjectsWindow = () => {
+	const { resume, ui } = useLang();
+	const browser = useBrowserWindow();
+
+	const list = (): BrowserTarget => ({
+		name: ui.value.projects.window,
+		url: `${resume.value.url}/${ui.value.projects.path}`,
+		icon: "i-lucide-folder-kanban",
+		view: "projects"
+	});
+
+	const openList = () => browser.open(list());
+
+	// Depuis l'accueil (fenêtre fermée), la liste est placée derrière le site : « précédent » y ramène.
+	const openSite = (project: { title: string; href: string }) => {
+		if (!browser.target.value) browser.open(list());
+		browser.navigate({ name: project.title, url: project.href, icon: "i-lucide-globe", view: "site" });
+	};
+
+	return { openList, openSite };
+};

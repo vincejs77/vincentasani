@@ -138,7 +138,7 @@
 						v-if="DATA.projects.length > featuredProjects.length"
 						type="button"
 						class="mx-auto inline-flex cursor-pointer items-center gap-2 rounded-xl border border-default bg-default px-4 py-2 text-sm font-medium text-highlighted transition-colors hover:bg-muted"
-						@click="openProjects"
+						@click="openList"
 					>
 						{{ ui.projects.more }}
 						<UIcon name="i-lucide-arrow-right" class="size-4" />
@@ -229,9 +229,7 @@ const BLUR_FADE_DELAY = 0.04;
 const FEATURED_PROJECTS = 2;
 const featuredProjects = computed(() => DATA.value.projects.slice(0, FEATURED_PROJECTS));
 
-const browser = useBrowserWindow();
-const openProjects = () =>
-	browser.open({ name: ui.value.projects.window, url: `${DATA.value.url}/${ui.value.projects.path}`, icon: "i-lucide-folder-kanban", view: "projects" });
+const { openList } = useProjectsWindow();
 
 const linkClass = "text-blue-500 underline-offset-4 hover:underline";
 const linkedin = computed(() => DATA.value.contact.social.find((s) => s.name === "LinkedIn")?.url);

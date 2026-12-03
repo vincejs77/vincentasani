@@ -29,6 +29,7 @@
 <script setup lang="ts">
 const { resume } = useLang();
 const browser = useBrowserWindow();
+const { openSite } = useProjectsWindow();
 
 // GitHub / LinkedIn s'ouvrent dans la fenêtre « navigateur » du site.
 // Ctrl/Cmd/Maj + clic ou clic molette gardent le comportement natif (nouvel onglet).
@@ -38,7 +39,8 @@ const openSocial = (e: MouseEvent, social: BrowserTarget) => {
 	browser.open(social);
 };
 
-// Avant l'hydratation, le @click ci-dessus n'existe pas encore : un clic suivrait le lien (nouvel onglet).
+// Avant l'hydratation, le @click ci-dessus (ou celui des cartes de réalisations) n'existe pas encore :
+// un clic suivrait le lien (nouvel onglet).
 // Ce script, exécuté dès le <head>, retient le clic ; la fenêtre s'ouvre dès que la page est interactive.
 useHead({
 	script: [
@@ -55,9 +57,13 @@ type EarlyClickWindow = Window & { __vBrowserReady?: boolean; __vBrowserQueue?: 
 onMounted(() => {
 	const w = window as EarlyClickWindow;
 	w.__vBrowserReady = true;
-	const queued = resume.value.contact.social.find((s) => s.url === w.__vBrowserQueue);
+	const href = w.__vBrowserQueue;
 	delete w.__vBrowserQueue;
-	if (queued) browser.open(queued);
+	if (!href) return;
+	const social = resume.value.contact.social.find((s) => s.url === href);
+	const project = resume.value.projects.find((p) => p.href === href);
+	if (social) browser.open(social);
+	else if (project) openSite(project);
 });
 
 // Effet de grossissement du Dock Magic UI : chaque icône grandit selon sa distance au curseur.
