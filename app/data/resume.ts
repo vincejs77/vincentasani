@@ -323,6 +323,17 @@ export const RESUME = {
 				en: "Unified web portal for the Institut français de RDC, covering its four branches. Architecture, front-end and back-end development, then production rollout."
 			},
 			technologies: [] as string[]
+		},
+		{
+			title: "Fête du livre de RD Congo",
+			dates: "2026",
+			href: "https://fetedulivre.ifrdc.org/",
+			image: "/img/projects/fete-du-livre.webp",
+			description: {
+				fr: "Site de la 12e Fête du livre de RD Congo, portée par l'Institut français de RDC et le Pôle EUNIC : programme, invités, ateliers et infos pratiques pour sept villes, de Kinshasa à Lubumbashi.",
+				en: "Website for the 12th Fête du livre de RD Congo, run by the Institut français de RDC and the EUNIC cluster: programme, guests, workshops and practical information across seven cities, from Kinshasa to Lubumbashi."
+			},
+			technologies: ["Nuxt.js"]
 		}
 	],
 
