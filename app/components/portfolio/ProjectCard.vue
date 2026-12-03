@@ -3,7 +3,7 @@
 		class="flex h-full flex-col overflow-hidden rounded-xl border border-default transition-all duration-200 hover:ring-2 hover:ring-(--ui-bg-muted)"
 	>
 		<div class="relative shrink-0">
-			<component :is="href ? 'a' : 'div'" v-bind="href ? linkAttrs(href) : {}" class="block">
+			<component :is="href ? 'a' : 'div'" v-bind="href ? linkAttrs(href) : {}" class="block" @click="openInWindow">
 				<img v-if="image" :src="image" :alt="title" loading="lazy" decoding="async" class="h-48 w-full object-cover object-top" />
 				<div v-else class="relative h-48 w-full overflow-hidden bg-muted text-highlighted">
 					<MagicFlickeringGrid
@@ -22,7 +22,7 @@
 				</div>
 			</component>
 			<div v-if="href || source" class="absolute top-2 right-2 flex flex-wrap gap-2">
-				<a v-if="href" v-bind="linkAttrs(href)" :class="pillClass">
+				<a v-if="href" v-bind="linkAttrs(href)" :class="pillClass" @click="openInWindow">
 					<UIcon name="i-lucide-globe" class="size-3" />
 					{{ ui.website }}
 				</a>
@@ -44,6 +44,7 @@
 					v-bind="linkAttrs(href)"
 					:aria-label="`${ui.open} ${title}`"
 					class="rounded-sm text-muted transition-colors hover:text-highlighted"
+					@click="openInWindow"
 				>
 					<UIcon name="i-lucide-arrow-up-right" class="size-4" />
 				</a>
@@ -63,7 +64,7 @@
 </template>
 
 <script setup lang="ts">
-withDefaults(
+const props = withDefaults(
 	defineProps<{
 		title: string;
 		dates: string;
@@ -73,11 +74,21 @@ withDefaults(
 		image?: string;
 		icon?: string;
 		technologies?: string[];
+		// Dans la fenêtre « navigateur » : le site s'ouvre dans la fenêtre au lieu d'un nouvel onglet
+		inWindow?: boolean;
 	}>(),
-	{ technologies: () => [] }
+	{ technologies: () => [], inWindow: false }
 );
 
 const { ui } = useLang();
+const browser = useBrowserWindow();
+
+// Ctrl/Cmd/Maj + clic ou clic molette gardent le comportement natif (nouvel onglet).
+const openInWindow = (e: MouseEvent) => {
+	if (!props.inWindow || !props.href || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+	e.preventDefault();
+	browser.navigate({ name: props.title, url: props.href, icon: "i-lucide-globe", view: "site" });
+};
 
 const pillClass =
 	"flex items-center gap-1.5 rounded-md bg-black px-2.5 py-0.5 text-xs font-semibold text-white shadow transition-colors hover:bg-black/90";

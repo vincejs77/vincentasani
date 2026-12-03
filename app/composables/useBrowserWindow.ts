@@ -1,16 +1,39 @@
-// Fenêtre « navigateur » partagée : le Dock l'ouvre, le layout l'affiche (MagicBrowserWindow).
-export type BrowserTarget = { name: string; url: string; icon: string };
+// Fenêtre « navigateur » partagée : le Dock et l'accueil l'ouvrent, le layout l'affiche (MagicBrowserWindow).
+// `view` choisit le contenu : liste des réalisations ("projects") ou site chargé dans la fenêtre ("site") ;
+// sans `view`, c'est l'aperçu du réseau social nommé (GitHub, LinkedIn).
+export type BrowserTarget = { name: string; url: string; icon: string; view?: "projects" | "site" };
 
 export const useBrowserWindow = () => {
-	const target = useState<BrowserTarget | null>("v-browser-window", () => null);
+	// Historique de navigation : `open` repart de zéro, `navigate` empile les liens suivis dans la fenêtre.
+	const history = useState<BrowserTarget[]>("v-browser-history", () => []);
+	const index = useState<number>("v-browser-index", () => 0);
+
+	const target = computed<BrowserTarget | null>(() => history.value[index.value] ?? null);
+	const canGoBack = computed(() => index.value > 0);
+	const canGoForward = computed(() => index.value < history.value.length - 1);
 
 	const open = (value: BrowserTarget) => {
-		target.value = value;
+		history.value = [value];
+		index.value = 0;
+	};
+
+	const navigate = (value: BrowserTarget) => {
+		history.value = [...history.value.slice(0, index.value + 1), value];
+		index.value = history.value.length - 1;
+	};
+
+	const back = () => {
+		if (canGoBack.value) index.value--;
+	};
+
+	const forward = () => {
+		if (canGoForward.value) index.value++;
 	};
 
 	const close = () => {
-		target.value = null;
+		history.value = [];
+		index.value = 0;
 	};
 
-	return { target, open, close };
+	return { target, open, navigate, back, forward, canGoBack, canGoForward, close };
 };

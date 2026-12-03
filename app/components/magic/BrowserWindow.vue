@@ -45,6 +45,16 @@
 						</button>
 					</div>
 
+					<!-- Précédent / suivant : seulement quand on navigue dans la fenêtre (réalisations) -->
+					<div v-if="target.view" class="flex shrink-0 items-center">
+						<button type="button" :aria-label="ui.browser.back" :title="ui.browser.back" :disabled="!canGoBack" :class="navClass" @click="back">
+							<UIcon name="i-lucide-chevron-left" class="size-4.5" />
+						</button>
+						<button type="button" :aria-label="ui.browser.forward" :title="ui.browser.forward" :disabled="!canGoForward" :class="navClass" @click="forward">
+							<UIcon name="i-lucide-chevron-right" class="size-4.5" />
+						</button>
+					</div>
+
 					<!-- Barre d'adresse -->
 					<div class="flex h-8 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg bg-muted px-3 text-xs text-muted">
 						<UIcon name="i-lucide-lock" class="size-3 shrink-0" />
@@ -55,6 +65,7 @@
 
 					<div class="flex shrink-0 items-center gap-1">
 						<a
+							v-if="target.view !== 'projects'"
 							:href="target.url"
 							target="_blank"
 							rel="noopener noreferrer"
@@ -78,8 +89,26 @@
 				</div>
 
 				<!-- Contenu -->
-				<div class="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-color:var(--ui-border-accented)_transparent] [scrollbar-width:thin]">
-					<PortfolioGithubPreview v-if="target.name === 'GitHub'" :url="target.url" @loaded="loading = false" />
+				<!-- Site d'une réalisation, chargé dans la fenêtre. L'iframe est transparente tant que le site n'a rien dessiné :
+				     l'indicateur placé dessous reste visible, puis le site le recouvre sans attendre la fin du chargement. -->
+				<div v-if="target.view === 'site'" class="relative min-h-0 flex-1 bg-default">
+					<div v-if="loading" class="absolute inset-0 flex flex-col items-center justify-center gap-3 text-sm text-muted">
+						<UIcon name="i-lucide-loader-circle" class="size-6 animate-spin" />
+						{{ ui.projects.siteLoading }}
+					</div>
+					<iframe
+						:key="target.url"
+						:src="target.url"
+						:title="target.name"
+						sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+						referrerpolicy="strict-origin-when-cross-origin"
+						class="relative block size-full border-0"
+						@load="loading = false"
+					/>
+				</div>
+				<div v-else class="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-color:var(--ui-border-accented)_transparent] [scrollbar-width:thin]">
+					<PortfolioProjectsPreview v-if="target.view === 'projects'" @loaded="loading = false" />
+					<PortfolioGithubPreview v-else-if="target.name === 'GitHub'" :url="target.url" @loaded="loading = false" />
 					<PortfolioLinkedinPreview v-else-if="target.name === 'LinkedIn'" :url="target.url" @loaded="loading = false" />
 				</div>
 			</div>
@@ -90,7 +119,7 @@
 
 <script setup lang="ts">
 const { ui } = useLang();
-const { target, close } = useBrowserWindow();
+const { target, close, back, forward, canGoBack, canGoForward } = useBrowserWindow();
 
 const expanded = ref(false);
 const loading = ref(false);
@@ -99,6 +128,7 @@ const closeBtn = ref<HTMLButtonElement | null>(null);
 
 const dotClass = "flex size-3 cursor-pointer items-center justify-center rounded-full ring-1 ring-black/20 ring-inset";
 const glyphClass = "size-2 text-black/60 opacity-0 transition-opacity group-hover:opacity-100";
+const navClass = "flex size-7 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-muted hover:text-highlighted disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-muted";
 const toolClass = "flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-muted hover:text-highlighted";
 
 const address = computed(() => {
@@ -109,16 +139,23 @@ const address = computed(() => {
 
 let previousFocus: HTMLElement | null = null;
 
+const SITE_LOADING_MAX = 8000;
+let loadingTimer: ReturnType<typeof setTimeout> | undefined;
+
 watch(target, async (value, old) => {
 	if (!import.meta.client) return;
 	if (value) {
 		if (!old) previousFocus = document.activeElement as HTMLElement | null;
 		loading.value = true;
+		// Un site lourd peut mettre longtemps à déclencher `load` : la barre de progression ne l'attend pas indéfiniment.
+		clearTimeout(loadingTimer);
+		if (value.view === "site") loadingTimer = setTimeout(() => (loading.value = false), SITE_LOADING_MAX);
 		document.documentElement.style.overflow = "hidden";
 		document.addEventListener("keydown", onKeydown);
 		await nextTick();
-		closeBtn.value?.focus();
+		if (!old) closeBtn.value?.focus();
 	} else {
+		clearTimeout(loadingTimer);
 		document.documentElement.style.overflow = "";
 		document.removeEventListener("keydown", onKeydown);
 		previousFocus?.focus();
@@ -134,7 +171,7 @@ const onKeydown = (e: KeyboardEvent) => {
 		return;
 	}
 	if (e.key !== "Tab" || !windowEl.value) return;
-	const focusables = windowEl.value.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])');
+	const focusables = windowEl.value.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])');
 	const first = focusables[0];
 	const last = focusables[focusables.length - 1];
 	if (!first || !last) return;
@@ -149,6 +186,7 @@ const onKeydown = (e: KeyboardEvent) => {
 
 onBeforeUnmount(() => {
 	if (!import.meta.client) return;
+	clearTimeout(loadingTimer);
 	document.documentElement.style.overflow = "";
 	document.removeEventListener("keydown", onKeydown);
 });

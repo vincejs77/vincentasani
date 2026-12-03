@@ -61,6 +61,8 @@ export const RESUME = {
 		// Fenêtre « navigateur » ouverte depuis le Dock (GitHub, LinkedIn)
 		browser: {
 			close: { fr: "Fermer", en: "Close" },
+			back: { fr: "Page précédente", en: "Back" },
+			forward: { fr: "Page suivante", en: "Forward" },
 			minimize: { fr: "Réduire", en: "Minimize" },
 			expand: { fr: "Agrandir", en: "Expand" },
 			restore: { fr: "Restaurer", en: "Restore" },
@@ -100,7 +102,13 @@ export const RESUME = {
 			text: {
 				fr: "Portail institutionnel, festivals, conférences : des plateformes web que j'ai conçues et développées.",
 				en: "An institutional portal, festivals, conferences: web platforms I designed and built."
-			}
+			},
+			// Fenêtre « navigateur » des réalisations : nom, adresse affichée, compteur, bouton de l'accueil
+			window: { fr: "Projets", en: "Projects" },
+			path: { fr: "projets", en: "projects" },
+			count: { fr: "réalisations", en: "projects" },
+			more: { fr: "Voir plus de projets", en: "View more projects" },
+			siteLoading: { fr: "Chargement du site…", en: "Loading the site…" }
 		},
 		events: {
 			label: { fr: "Communauté", en: "Community" },
