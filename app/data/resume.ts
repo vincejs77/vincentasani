@@ -345,6 +345,17 @@ export const RESUME = {
 				en: "Website for the 10th European Film Festival in Kinshasa: schedule, film pages, guests, workshops and a map of venues, with content managed in Directus."
 			},
 			technologies: ["Nuxt.js", "Directus"]
+		},
+		{
+			title: { fr: "Sommet Foi & Travail", en: "Faith & Work Summit" },
+			dates: "2026",
+			href: "https://www.foiettravail.com/fr",
+			image: "/img/projects/foi-et-travail.webp",
+			description: {
+				fr: "Site bilingue du Sommet Foi & Travail, conférence pour professionnels chrétiens organisée à Paris le 11 juillet 2026 : programme, intervenants, blog, infos pratiques et inscriptions.",
+				en: "Bilingual website for the Faith & Work Summit, a conference for Christian professionals held in Paris on 11 July 2026: programme, speakers, blog, practical information and registration."
+			},
+			technologies: ["Nuxt.js"]
 		}
 	],
 
