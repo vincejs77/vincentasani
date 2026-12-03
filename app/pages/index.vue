@@ -133,20 +133,16 @@
 					<PortfolioSectionHeader :label="ui.projects.label" :title="ui.projects.title">
 						{{ ui.projects.text }}
 					</PortfolioSectionHeader>
-					<div
-						class="mx-auto grid w-full max-w-[800px] auto-rows-fr grid-cols-1 gap-3"
-						:class="{ 'sm:grid-cols-2': DATA.projects.length > 1 }"
+					<PortfolioProjectGrid :projects="featuredProjects" :delay="BLUR_FADE_DELAY * 14" />
+					<button
+						v-if="DATA.projects.length > featuredProjects.length"
+						type="button"
+						class="mx-auto inline-flex cursor-pointer items-center gap-2 rounded-xl border border-default bg-default px-4 py-2 text-sm font-medium text-highlighted transition-colors hover:bg-muted"
+						@click="openProjects"
 					>
-						<MagicBlurFade
-							v-for="(project, id) in DATA.projects"
-							:key="id"
-							:delay="BLUR_FADE_DELAY * 14 + id * 0.05"
-							class="h-full"
-							in-view
-						>
-							<PortfolioProjectCard v-bind="project" />
-						</MagicBlurFade>
-					</div>
+						{{ ui.projects.more }}
+						<UIcon name="i-lucide-arrow-right" class="size-4" />
+					</button>
 				</div>
 			</MagicBlurFade>
 		</section>
@@ -228,6 +224,14 @@
 const { resume: DATA, ui } = useLang();
 
 const BLUR_FADE_DELAY = 0.04;
+
+// L'accueil montre les premières réalisations de la liste ; la fenêtre « navigateur » les affiche toutes
+const FEATURED_PROJECTS = 2;
+const featuredProjects = computed(() => DATA.value.projects.slice(0, FEATURED_PROJECTS));
+
+const browser = useBrowserWindow();
+const openProjects = () =>
+	browser.open({ name: ui.value.projects.window, url: `${DATA.value.url}/${ui.value.projects.path}`, icon: "i-lucide-folder-kanban", view: "projects" });
 
 const linkClass = "text-blue-500 underline-offset-4 hover:underline";
 const linkedin = computed(() => DATA.value.contact.social.find((s) => s.name === "LinkedIn")?.url);
