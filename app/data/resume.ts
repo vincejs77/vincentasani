@@ -334,6 +334,17 @@ export const RESUME = {
 				en: "Website for the 12th Fête du livre de RD Congo, run by the Institut français de RDC and the EUNIC cluster: programme, guests, workshops and practical information across seven cities, from Kinshasa to Lubumbashi."
 			},
 			technologies: ["Nuxt.js"]
+		},
+		{
+			title: { fr: "Festival du Film Européen", en: "European Film Festival" },
+			dates: "2026",
+			href: "https://ffe.ifrdc.org/",
+			image: "/img/projects/festival-film-europeen.webp",
+			description: {
+				fr: "Site de la 10e édition du Festival du Film Européen à Kinshasa : programmation, fiches des films, invités, ateliers et cartographie des lieux, avec un contenu géré dans Directus.",
+				en: "Website for the 10th European Film Festival in Kinshasa: schedule, film pages, guests, workshops and a map of venues, with content managed in Directus."
+			},
+			technologies: ["Nuxt.js", "Directus"]
 		}
 	],
 
