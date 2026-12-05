@@ -23,7 +23,15 @@
 				aria-modal="true"
 				:aria-label="`${ui.browser.preview} — ${target.name}`"
 				class="pointer-events-auto flex w-full flex-col overflow-hidden border border-default bg-default shadow-2xl shadow-black/50 transition-[width,height,border-radius] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]"
-				:class="expanded ? 'h-dvh rounded-none sm:h-full sm:rounded-2xl' : 'h-[92dvh] rounded-t-2xl sm:h-[min(82dvh,780px)] sm:w-[min(100%,820px)] sm:rounded-2xl'"
+				:class="
+					expanded
+						? 'h-dvh rounded-none sm:h-full sm:rounded-2xl'
+						: [
+								'h-[92dvh] rounded-t-2xl sm:h-[min(82dvh,780px)] sm:w-[min(100%,820px)] sm:rounded-2xl',
+								// Site d'une réalisation : fenêtre plus large sur ordinateur, pour sa version bureau
+								target.view === 'site' && 'lg:h-[min(88dvh,900px)] lg:w-[min(100%,1280px)]'
+							]
+				"
 			>
 				<!-- Barre d'outils façon Safari -->
 				<div class="relative flex h-12 shrink-0 items-center gap-3 border-b border-default bg-elevated/80 px-4 backdrop-blur-xl">
@@ -91,7 +99,9 @@
 				<!-- Contenu -->
 				<!-- Site d'une réalisation, chargé dans la fenêtre. L'iframe est transparente tant que le site n'a rien dessiné :
 				     l'indicateur placé dessous reste visible, puis le site le recouvre sans attendre la fin du chargement. -->
-				<div v-if="target.view === 'site'" class="relative min-h-0 flex-1 bg-default">
+				<!-- Sur ordinateur, le site est rendu à une largeur de bureau puis réduit à la taille de la fenêtre ;
+				     sur téléphone et tablette, il garde la largeur réelle de l'écran (sa version responsive). -->
+				<div v-if="target.view === 'site'" ref="siteEl" class="relative min-h-0 flex-1 overflow-hidden bg-default">
 					<div v-if="loading" class="absolute inset-0 flex flex-col items-center justify-center gap-3 text-sm text-muted">
 						<UIcon name="i-lucide-loader-circle" class="size-6 animate-spin" />
 						{{ ui.projects.siteLoading }}
@@ -102,7 +112,9 @@
 						:title="target.name"
 						sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
 						referrerpolicy="strict-origin-when-cross-origin"
-						class="relative block size-full border-0"
+						class="relative block border-0"
+						:class="siteScale ? 'origin-top-left' : 'size-full'"
+						:style="siteScale ? { width: `${DESKTOP_WIDTH}px`, height: `${siteSize.height / siteScale}px`, transform: `scale(${siteScale})` } : undefined"
 						@load="loading = false"
 					/>
 				</div>
@@ -125,6 +137,43 @@ const expanded = ref(false);
 const loading = ref(false);
 const windowEl = ref<HTMLElement | null>(null);
 const closeBtn = ref<HTMLButtonElement | null>(null);
+const siteEl = ref<HTMLElement | null>(null);
+
+// Version bureau des sites : largeur de rendu simulée, à partir de quelle taille d'écran on l'applique
+const DESKTOP_WIDTH = 1440;
+const DESKTOP_QUERY = "(min-width: 1024px)";
+
+const isDesktop = ref(false);
+const siteSize = reactive({ width: 0, height: 0 });
+
+// Facteur de réduction du site (0 = rendu natif, responsive)
+const siteScale = computed(() => {
+	if (!isDesktop.value || !siteSize.width || !siteSize.height) return 0;
+	return Math.min(1, siteSize.width / DESKTOP_WIDTH);
+});
+
+let desktopMedia: MediaQueryList | undefined;
+const onDesktopChange = () => (isDesktop.value = !!desktopMedia?.matches);
+
+const siteObserver = import.meta.client
+	? new ResizeObserver(([entry]) => {
+			if (!entry) return;
+			siteSize.width = entry.contentRect.width;
+			siteSize.height = entry.contentRect.height;
+		})
+	: undefined;
+
+watch(siteEl, (el, old) => {
+	if (old) siteObserver?.unobserve(old);
+	if (el) siteObserver?.observe(el);
+	else Object.assign(siteSize, { width: 0, height: 0 });
+});
+
+onMounted(() => {
+	desktopMedia = window.matchMedia(DESKTOP_QUERY);
+	onDesktopChange();
+	desktopMedia.addEventListener("change", onDesktopChange);
+});
 
 const dotClass = "flex size-3 cursor-pointer items-center justify-center rounded-full ring-1 ring-black/20 ring-inset";
 const glyphClass = "size-2 text-black/60 opacity-0 transition-opacity group-hover:opacity-100";
@@ -186,6 +235,8 @@ const onKeydown = (e: KeyboardEvent) => {
 
 onBeforeUnmount(() => {
 	if (!import.meta.client) return;
+	siteObserver?.disconnect();
+	desktopMedia?.removeEventListener("change", onDesktopChange);
 	clearTimeout(loadingTimer);
 	document.documentElement.style.overflow = "";
 	document.removeEventListener("keydown", onKeydown);
