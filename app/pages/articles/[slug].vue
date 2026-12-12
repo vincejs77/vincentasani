@@ -8,7 +8,7 @@
               <span
                 class="rounded-xl border border-gray-200 bg-white px-3 py-1 dark:border-gray-700 dark:bg-gray-900"
               >
-                {{ categoryLabel(article.categorie.title) }}
+                {{ categoryLabel(article.categorie?.title) }}
               </span>
               <span class="mx-2">•</span>
               <span class="dark:text-gray-500">
@@ -22,22 +22,22 @@
           <div class="mt-4 text-sm">
             <p>
               <span class="font-medium dark:text-gray-200">{{ ui.articles.publishedOn }}</span>
-              <span class="ml-1 text-gray-600 dark:text-gray-400">
+              <time :datetime="article.date" class="ml-1 text-gray-600 dark:text-gray-400">
                 {{ convertDate__index(article.date, "dmy", locale) }}
-              </span>
+              </time>
             </p>
             <p class="mt-2">
               <span class="font-medium dark:text-gray-200">{{ ui.articles.by }}</span>
-              <span class="ml-1 text-gray-600 dark:text-gray-400">
+              <NuxtLink to="/" rel="author" class="ml-1 text-gray-600 dark:text-gray-400">
                 Vincent Asani
-              </span>
+              </NuxtLink>
             </p>
           </div>
         </div>
         <div class="mt-16">
           <img
             v-bind="sanityImageAttrs(article.imageUrl, { sizes: IMAGE_SIZES.container })"
-            alt=""
+            :alt="article.title"
             fetchpriority="high"
             decoding="async"
             class="h-[250px] w-full rounded-xl object-cover sm:h-[300px]"
@@ -52,9 +52,9 @@
           <div class="mt-12 text-xs">
             <p>
               {{ ui.articles.updatedOn }}
-              <span class="">
+              <time :datetime="article._updatedAt">
                 {{ convertDate__index(article._updatedAt, "dmy", locale) }}
-              </span>
+              </time>
             </p>
           </div>
           <div class="-m-2 mt-8 flex flex-wrap md:justify-center">
@@ -100,7 +100,9 @@ import { escapeHTML, toHTML, uriLooksSafe } from "@portabletext/to-html";
 
 const route = useRoute();
 
-const query = groq`*[_type == "article" && slug.current=="${route.params.slug}"]{_id,title,_updatedAt,date,slug,"imageUrl":image.asset->${SANITY_ASSET_FIELDS},categorie->,content[]{
+const slug = String(route.params.slug);
+
+const query = groq`*[_type == "article" && slug.current == $slug]{_id,title,_updatedAt,date,slug,"imageUrl":image.asset->${SANITY_ASSET_FIELDS},categorie->,content[]{
     ...,
     _type == "image" => {
       ...,
@@ -108,7 +110,7 @@ const query = groq`*[_type == "article" && slug.current=="${route.params.slug}"]
     }
   }}`;
 
-const otherArticlesQuery = groq`*[_type == "article" && slug.current != "${route.params.slug}"] | order(date desc) [0...3] {
+const otherArticlesQuery = groq`*[_type == "article" && slug.current != $slug] | order(date desc) [0...3] {
   _id,
   title,
   _updatedAt,
@@ -120,9 +122,14 @@ const otherArticlesQuery = groq`*[_type == "article" && slug.current != "${route
 }`;
 
 const [{ data: sanityArticle, refresh: refresh_articles }, { data: sanityOtherArticles }] =
-  await Promise.all([useSanityQuery(query), useSanityQuery(otherArticlesQuery)]);
+  await Promise.all([useSanityQuery(query, { slug }), useSanityQuery(otherArticlesQuery, { slug })]);
 
 const data_articles = computed(() => sanityArticle.value?.data ?? sanityArticle.value ?? []);
+
+// Article inexistant : vraie erreur 404 (et non une page vide indexable ou une erreur 500)
+if (!data_articles.value?.[0]) {
+  throw createError({ statusCode: 404, statusMessage: "Article introuvable", fatal: true });
+}
 
 const { locale, ui } = useLang();
 const { titleOf } = useArticleTitles();
@@ -182,44 +189,73 @@ const content = computed(() =>
   }),
 );
 
-const title = computed(() => `${article.value.title} | Vincent ASANI`);
+// Texte brut de l'article : extrait pour la meta description et nombre de mots pour les données structurées
+const plainText = computed(() =>
+  (article.value.content ?? [])
+    .filter((block) => block._type === "block")
+    .map((block) => (block.children ?? []).map((child) => child.text ?? "").join(""))
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim(),
+);
+const description = computed(() => truncate(plainText.value));
+const wordCount = computed(() => plainText.value.split(" ").filter(Boolean).length);
+
+const path = `/articles/${slug}`;
 // Aperçu réseaux sociaux : 1200x630 recadré, en JPEG (WebP/AVIF mal supportés par certains robots)
 const ogImage = computed(() =>
   sanityImageUrl(article.value.imageUrl, { width: 1200, height: 630, fit: "crop", format: "jpg", quality: 80 }),
 );
-useHead({
-  title,
-  meta: [
-    { property: "og:title", content: title },
-    { property: "og:type", content: "article" },
-    { property: "og:locale", content: locale },
-    { property: "og:site_name", content: "Vincent ASANI" },
-    { property: "og:image:alt", content: title },
-    {
-      property: "og:description",
-      content: "My articles | Vincent ASANI",
-    },
-    {
-      property: "og:url",
-      content: "https://vincentasani.me",
-    },
-    {
-      property: "og:image",
-      content: ogImage,
-    },
-    { name: "twitter:title", content: title },
-    { name: "twitter:site", content: "@vincejs77" },
-    { name: "twitter:image:alt", content: title },
-    { name: "twitter:creator", content: "@vincejs77" },
-    {
-      name: "twitter:description",
-      content: "My articles | Vincent ASANI",
-    },
-    {
-      name: "twitter:image",
-      content: ogImage,
-    },
-    { name: "twitter:card", content: "summary_large_image" },
-  ],
+
+usePageSeo({
+  title: () => `${article.value.title} — Vincent Asani`,
+  description: () => description.value,
+  path,
+  type: "article",
+  image: () => ogImage.value,
+  imageAlt: () => article.value.title,
 });
+
+useSeoMeta({
+  author: "Vincent Asani",
+  articlePublishedTime: () => article.value.date,
+  articleModifiedTime: () => article.value._updatedAt,
+  articleAuthor: [`${SITE_URL}/`],
+  articleSection: () => categoryLabel(article.value.categorie?.title),
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
+  ogImageType: "image/jpeg",
+});
+
+useJsonLd("page", () => ({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "@id": `${SITE_URL}${path}#article`,
+      mainEntityOfPage: { "@type": "WebPage", "@id": `${SITE_URL}${path}` },
+      url: `${SITE_URL}${path}`,
+      headline: article.value.title,
+      description: description.value,
+      image: [ogImage.value],
+      datePublished: article.value.date,
+      dateModified: article.value._updatedAt,
+      inLanguage: locale.value,
+      articleSection: categoryLabel(article.value.categorie?.title),
+      wordCount: wordCount.value,
+      timeRequired: `PT${readingTime(content.value)}M`,
+      author: { "@id": LD_IDS.person, "@type": "Person", name: "Vincent Asani", url: `${SITE_URL}/` },
+      publisher: { "@id": LD_IDS.person },
+      isPartOf: { "@id": `${SITE_URL}/articles#blog` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Vincent Asani", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 2, name: ui.value.articles.title, item: `${SITE_URL}/articles` },
+        { "@type": "ListItem", position: 3, name: article.value.title, item: `${SITE_URL}${path}` },
+      ],
+    },
+  ],
+}));
 </script>
