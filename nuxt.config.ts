@@ -78,6 +78,14 @@ export default defineNuxtConfig({
 	nitro: {
 		preset: "vercel"
 	},
+	routeRules: {
+		// Anciennes pages (contenu mince ou en double avec l'accueil) : redirections permanentes vers leurs sections
+		"/about": { redirect: { to: "/#about", statusCode: 301 } },
+		"/contact": { redirect: { to: "/#contact", statusCode: 301 } },
+		// Plan du site et flux : mis en cache par le CDN
+		"/sitemap.xml": { headers: { "cache-control": "public, max-age=3600, s-maxage=3600" } },
+		"/rss.xml": { headers: { "cache-control": "public, max-age=3600, s-maxage=3600" } }
+	},
 	content: {
 		experimental: {
 			sqliteConnector: "native"
