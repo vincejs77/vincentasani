@@ -134,15 +134,16 @@
 						{{ ui.projects.text }}
 					</PortfolioSectionHeader>
 					<PortfolioProjectGrid :projects="featuredProjects" :delay="BLUR_FADE_DELAY * 14" />
-					<button
+					<!-- Vrai lien vers /projets (crawlable) ; au clic simple, ouvre la fenêtre « navigateur » -->
+					<a
 						v-if="DATA.projects.length > featuredProjects.length"
-						type="button"
+						href="/projets"
 						class="mx-auto inline-flex cursor-pointer items-center gap-2 rounded-xl border border-default bg-default px-4 py-2 text-sm font-medium text-highlighted transition-colors hover:bg-muted"
-						@click="openList"
+						@click="onMore"
 					>
 						{{ ui.projects.more }}
 						<UIcon name="i-lucide-arrow-right" class="size-4" />
-					</button>
+					</a>
 				</div>
 			</MagicBlurFade>
 		</section>
@@ -221,7 +222,7 @@
 </template>
 
 <script setup lang="ts">
-const { resume: DATA, ui } = useLang();
+const { resume: DATA, ui, locale } = useLang();
 
 const BLUR_FADE_DELAY = 0.04;
 
@@ -231,8 +232,34 @@ const featuredProjects = computed(() => DATA.value.projects.slice(0, FEATURED_PR
 
 const { openList } = useProjectsWindow();
 
+// Ctrl/Cmd-clic ou clic milieu : laisser le navigateur ouvrir /projets dans un nouvel onglet
+const onMore = (e: MouseEvent) => {
+	if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+	e.preventDefault();
+	openList();
+};
+
 const linkClass = "text-blue-500 underline-offset-4 hover:underline";
 const linkedin = computed(() => DATA.value.contact.social.find((s) => s.name === "LinkedIn")?.url);
 
-useHead({ title: () => `${DATA.value.name} — ${ui.value.role}` });
+usePageSeo({
+	title: () => DATA.value.seo.home.title,
+	description: () => DATA.value.seo.home.description,
+	path: "/",
+	type: "profile"
+});
+
+// Page de profil : la personne (définie dans le layout) en est le sujet principal
+useJsonLd("page", () => ({
+	"@context": "https://schema.org",
+	"@type": "ProfilePage",
+	"@id": `${SITE_URL}/#profile`,
+	url: `${SITE_URL}/`,
+	name: DATA.value.seo.home.title,
+	description: DATA.value.seo.home.description,
+	inLanguage: locale.value,
+	isPartOf: { "@id": LD_IDS.website },
+	mainEntity: { "@id": LD_IDS.person },
+	about: { "@id": LD_IDS.person }
+}));
 </script>

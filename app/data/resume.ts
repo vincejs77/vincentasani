@@ -43,6 +43,31 @@ export const RESUME = {
 		en: `Versatile software engineer and project manager with deep expertise in technology, innovation and business development. I'm currently <a href="#work">Head of IT at the Institut français de RDC – Kinshasa</a>, where I lead the institution's digital transformation. Before that, I <a href="#work">led technology at Wito XR Studio</a>, <a href="#events">coordinated EclosionHack 2024</a> and ran the <a href="#events">AR/VR Africa Metathon</a> in the DRC. I hold a <a href="#education">degree in Computer Science from the Université Catholique de Bukavu</a>.`
 	},
 
+	// Titres et descriptions des pages pour les moteurs de recherche et les réseaux sociaux (≈ 60 / 155 caractères)
+	seo: {
+		home: {
+			title: { fr: "Vincent Asani — Ingénieur logiciel à Kinshasa (RDC)", en: "Vincent Asani — Software Engineer in Kinshasa, DRC" },
+			description: {
+				fr: "Ingénieur logiciel et chef de projet à Kinshasa : développement web Nuxt/Vue, plateformes sur mesure et transformation numérique des organisations en RDC.",
+				en: "Software engineer and project manager in Kinshasa: Nuxt/Vue web development, custom platforms and digital transformation for organizations in the DRC."
+			}
+		},
+		projects: {
+			title: { fr: "Projets et réalisations web — Vincent Asani", en: "Web Projects & Portfolio — Vincent Asani" },
+			description: {
+				fr: "Portail de l'Institut français de RDC, festivals, conférences : découvrez les plateformes web conçues et développées par Vincent Asani à Kinshasa.",
+				en: "Institut français DRC portal, festivals, conferences: explore the web platforms designed and built by Vincent Asani in Kinshasa."
+			}
+		},
+		articles: {
+			title: { fr: "Articles sur l'IA, le web et la tech en Afrique — Vincent Asani", en: "Articles on AI, Web & Tech in Africa — Vincent Asani" },
+			description: {
+				fr: "Articles de Vincent Asani sur l'intelligence artificielle, le développement web, la cybersécurité et la création numérique en Afrique.",
+				en: "Articles by Vincent Asani on artificial intelligence, web development, cybersecurity and digital creation in Africa."
+			}
+		}
+	},
+
 	// Textes de l'interface (titres de sections, boutons…)
 	ui: {
 		greeting: { fr: "Bonjour, moi c'est", en: "Hi, I'm" },
