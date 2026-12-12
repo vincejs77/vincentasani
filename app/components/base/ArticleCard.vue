@@ -9,7 +9,7 @@
           >
             <img
               v-bind="sanityImageAttrs(imageUrl, { sizes: IMAGE_SIZES.card })"
-              alt=""
+              :alt="title"
               loading="lazy"
               decoding="async"
               class="w-full h-[200px] object-cover rounded-xl transition-opacity duration-200 group-hover:opacity-80"

@@ -11,11 +11,11 @@
             </div>
             <div class="flex flex-col justify-between md:flex-row md:space-x-10">
               <div class="md:w-1/2">
-                <h2
+                <h1
                   class="text-3xl font-black leading-[1.4] dark:text-gray-200 sm:text-5xl sm:leading-[1.3] md:mt-2"
                 >
                   {{ ui.articles.title }}
-                </h2>
+                </h1>
               </div>
               <div class="md:w-1/2">
                 <p class="text-md mt-4 text-gray-700 dark:text-gray-400">
@@ -78,7 +78,7 @@
 </template>
 
 <script setup>
-const { ui } = useLang();
+const { ui, resume, locale } = useLang();
 const { titleOf } = useArticleTitles();
 const categoryLabel = (title) => ui.value.articles.categories[title] ?? title;
 
@@ -129,4 +129,44 @@ const filteredArticles = computed(() =>
 function setCategoryFilter(categoryId) {
   selectedCategory.value = categoryId;
 }
+
+usePageSeo({
+  title: () => resume.value.seo.articles.title,
+  description: () => resume.value.seo.articles.description,
+  path: "/articles",
+});
+
+// Blog et liste de ses articles, avec fil d'Ariane
+useJsonLd("page", () => ({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Blog",
+      "@id": `${SITE_URL}/articles#blog`,
+      url: `${SITE_URL}/articles`,
+      name: resume.value.seo.articles.title,
+      description: resume.value.seo.articles.description,
+      inLanguage: locale.value,
+      isPartOf: { "@id": LD_IDS.website },
+      author: { "@id": LD_IDS.person },
+      publisher: { "@id": LD_IDS.person },
+      blogPost: _data_articles.value.map((a) => ({
+        "@type": "BlogPosting",
+        headline: titleOf(a),
+        url: `${SITE_URL}/articles/${a.slug?.current}`,
+        datePublished: a.date,
+        dateModified: a._updatedAt,
+        image: a.imageUrl?.url,
+        author: { "@id": LD_IDS.person },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: resume.value.name, item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 2, name: ui.value.articles.title, item: `${SITE_URL}/articles` },
+      ],
+    },
+  ],
+}));
 </script>
