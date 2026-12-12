@@ -8,35 +8,23 @@ export default defineNuxtConfig({
 			htmlAttrs: { class: "dark" },
 			title: "Vincent Asani — Ingénieur logiciel",
 			meta: [
-				{ charset: "utf-16" },
+				{ charset: "utf-8" },
 				{ name: "viewport", content: "width=device-width, initial-scale=1" },
-				{ name: "description", content: "Ingénieur logiciel et chef de projet basé à Kinshasa, RDC. Je conçois des produits numériques utiles et j'accompagne la transformation digitale des organisations." },
+				// Valeurs par défaut : chaque page les remplace via usePageSeo (app/composables/useSeo.ts)
+				{ name: "description", content: "Vincent Asani, ingénieur logiciel et chef de projet à Kinshasa (RDC) : développement web Nuxt/Vue, transformation numérique et accompagnement des organisations." },
+				{ name: "author", content: "Vincent Asani" },
 				{ name: "format-detection", content: "telephone=no" },
 				{ name: "color-scheme", content: "dark" },
 				{ name: "theme-color", content: "#0a0a0a" },
-				{ property: "og:title", content: "Hello ! it's Vincent Asani" },
-				{
-					property: "og:description",
-					content: "Ingénieur logiciel et chef de projet basé à Kinshasa, RDC. Je conçois des produits numériques utiles et j'accompagne la transformation digitale des organisations."
-				},
-				{ property: "og:url", content: "https://www.vincentasani.me" },
+				{ property: "og:site_name", content: "Vincent Asani" },
+				{ property: "og:type", content: "website" },
 				// Généré depuis scripts/og-image.html (npm run og)
-				{
-					property: "og:image",
-					content: "https://www.vincentasani.me/img/og.png"
-				},
+				{ property: "og:image", content: "https://www.vincentasani.me/img/og.png" },
+				{ property: "og:image:type", content: "image/png" },
 				{ property: "og:image:width", content: "1200" },
 				{ property: "og:image:height", content: "630" },
-				{ name: "twitter:title", content: "Hello ! it's Vincent Asani" },
-				{
-					name: "twitter:description",
-					content: "Ingénieur logiciel et chef de projet basé à Kinshasa, RDC. Je conçois des produits numériques utiles et j'accompagne la transformation digitale des organisations."
-				},
-				{
-					name: "twitter:image",
-					content: "https://www.vincentasani.me/img/og.png"
-				},
-				{ name: "twitter:card", content: "summary_large_image" }
+				{ name: "twitter:card", content: "summary_large_image" },
+				{ name: "twitter:site", content: "@vincejs77" }
 			],
 			link: [
 				{
@@ -46,7 +34,7 @@ export default defineNuxtConfig({
 				{ rel: "icon", type: "image/x-icon", href: "/img/favicons/favicon.ico" },
 				{
 					rel: "apple-touch-icon",
-					sizes: "76x76",
+					sizes: "180x180",
 					href: "/img/favicons/apple-touch-icon.png"
 				},
 				{
@@ -65,9 +53,11 @@ export default defineNuxtConfig({
 					rel: "mask-icon",
 					href: "/img/favicons/safari-pinned-tab.svg",
 					color: "#5bbad5"
-				}
+				},
+				{ rel: "manifest", href: "/img/favicons/site.webmanifest" },
+				{ rel: "alternate", type: "application/rss+xml", title: "Vincent Asani — Articles", href: "/rss.xml" }
 			],
-			noscript: [{ children: "Javascript est désactivé" }]
+			noscript: [{ children: "JavaScript est désactivé : certaines animations ne s'afficheront pas." }]
 		}
 	},
 	modules: ["@nuxt/ui", "@nuxtjs/sanity", "@nuxt/content", "@pinia/nuxt", "@vercel/analytics/nuxt"],

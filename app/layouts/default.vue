@@ -26,4 +26,45 @@
 const { locale, resume } = useLang();
 
 useHead({ htmlAttrs: { lang: locale } });
+
+// Entités schema.org présentes sur toutes les pages : la personne (auteur du site) et le site lui-même.
+// Les pages y font référence par leur @id (LD_IDS) au lieu de les répéter.
+useJsonLd("site", () => {
+	const r = resume.value;
+	const current = r.work[0];
+	return {
+		"@context": "https://schema.org",
+		"@graph": [
+			{
+				"@type": "Person",
+				"@id": LD_IDS.person,
+				name: r.name,
+				givenName: r.firstName,
+				familyName: "Asani",
+				url: `${SITE_URL}/`,
+				image: absoluteUrl(r.avatarUrl),
+				email: `mailto:${r.contact.email}`,
+				jobTitle: r.ui.role,
+				description: r.description,
+				address: { "@type": "PostalAddress", addressLocality: "Kinshasa", addressCountry: "CD" },
+				nationality: { "@type": "Country", name: "République démocratique du Congo" },
+				worksFor: current && { "@type": "Organization", name: current.company, url: current.href },
+				alumniOf: r.education.map((e) => ({ "@type": "CollegeOrUniversity", name: e.company })),
+				knowsAbout: r.skills.map((s) => s.name),
+				knowsLanguage: ["fr", "sw", "en"],
+				sameAs: [...r.contact.social.map((s) => s.url), "https://twitter.com/vincejs77"]
+			},
+			{
+				"@type": "WebSite",
+				"@id": LD_IDS.website,
+				url: `${SITE_URL}/`,
+				name: SITE_NAME,
+				description: r.description,
+				inLanguage: locale.value,
+				publisher: { "@id": LD_IDS.person },
+				author: { "@id": LD_IDS.person }
+			}
+		]
+	};
+});
 </script>
